@@ -47,11 +47,14 @@
     },
     "BKNG|2026-12-04T17:15:00+00:00": {
       "atr_pct": 0.24061733384715314,
-      "bars_seen": 0,
+      "bars_seen": 1,
       "distance_pct": 0.7993946970195429,
       "high_after": 151.99,
-      "low_after": 151.99,
-      "post_signal_closes": [],
+      "last_bar_time": "2026-12-04T17:55:00+00:00",
+      "low_after": 151.71,
+      "post_signal_closes": [
+        151.71
+      ],
       "resistance": 153.205,
       "rvol": 1.1050654853620954,
       "score": 68,
@@ -60,13 +63,46 @@
       "status": "PREBREAKOUT",
       "symbol": "BKNG"
     },
+    "DRI|2026-12-04T17:50:00+00:00": {
+      "atr_pct": 0.08526423121549781,
+      "bars_seen": 0,
+      "distance_pct": 0.053326770038557486,
+      "high_after": 243.78,
+      "low_after": 243.78,
+      "post_signal_closes": [],
+      "resistance": 243.91,
+      "rvol": 2.255158258615102,
+      "score": 80,
+      "signal_price": 243.78,
+      "signal_time": "2026-12-04T17:50:00+00:00",
+      "status": "PREBREAKOUT",
+      "symbol": "DRI"
+    },
+    "DVN|2026-12-04T17:55:00+00:00": {
+      "atr_pct": 0.13769363166953702,
+      "bars_seen": 0,
+      "distance_pct": 0.10327022375213907,
+      "high_after": 43.575,
+      "low_after": 43.575,
+      "post_signal_closes": [],
+      "resistance": 43.62,
+      "rvol": 0.6531089143524801,
+      "score": 69,
+      "signal_price": 43.575,
+      "signal_time": "2026-12-04T17:55:00+00:00",
+      "status": "PREBREAKOUT",
+      "symbol": "DVN"
+    },
     "MU|2026-12-04T17:20:00+00:00": {
       "atr_pct": 0.542131623740771,
-      "bars_seen": 0,
+      "bars_seen": 1,
       "distance_pct": 0.7362922134013415,
       "high_after": 729.33,
-      "low_after": 729.33,
-      "post_signal_closes": [],
+      "last_bar_time": "2026-12-04T17:55:00+00:00",
+      "low_after": 723.8,
+      "post_signal_closes": [
+        723.8
+      ],
       "resistance": 734.7,
       "rvol": 0.2310797915290318,
       "score": 70,
@@ -104,16 +140,51 @@
       "signal_time": "2026-12-04T17:15:00+00:00",
       "status": "PREBREAKOUT",
       "symbol": "REGN"
+    },
+    "SRE|2026-12-04T17:55:00+00:00": {
+      "atr_pct": 0.09766817238432589,
+      "bars_seen": 0,
+      "distance_pct": 0.15871078012453874,
+      "high_after": 81.91,
+      "low_after": 81.91,
+      "post_signal_closes": [],
+      "resistance": 82.04,
+      "rvol": 2.6478901340072487,
+      "score": 72,
+      "signal_price": 81.91,
+      "signal_time": "2026-12-04T17:55:00+00:00",
+      "status": "PREBREAKOUT",
+      "symbol": "SRE"
+    },
+    "WELL|2026-12-04T17:55:00+00:00": {
+      "atr_pct": 0.09737701227063111,
+      "bars_seen": 0,
+      "distance_pct": 0.13593380614657166,
+      "high_after": 253.8,
+      "low_after": 253.8,
+      "post_signal_closes": [],
+      "resistance": 254.145,
+      "rvol": 1.7220685252181316,
+      "score": 77,
+      "signal_price": 253.8,
+      "signal_time": "2026-12-04T17:55:00+00:00",
+      "status": "PREBREAKOUT",
+      "symbol": "WELL"
     }
   },
-  "last_run": "2026-12-04T17:25:59.372011+00:00",
+  "last_run": "2026-12-04T18:04:10.559296+00:00",
   "sent": {
     "ABBV:PRE-BREAKOUT WATCH": "2026-12-04T17:25:56.224861+00:00",
     "ALNY:PRE-BREAKOUT WATCH": "2026-12-04T17:25:56.720680+00:00",
     "AMGN:PRE-BREAKOUT WATCH": "2026-12-04T17:25:57.195031+00:00",
     "BKNG:PRE-BREAKOUT WATCH": "2026-12-04T17:25:57.659787+00:00",
+    "CHRW:CONFIRMED BREAKOUT": "2026-12-04T18:04:08.081219+00:00",
+    "DRI:PRE-BREAKOUT WATCH": "2026-12-04T18:04:08.709628+00:00",
+    "DVN:PRE-BREAKOUT WATCH": "2026-12-04T18:04:09.325860+00:00",
     "MU:PRE-BREAKOUT WATCH": "2026-12-04T17:25:58.143603+00:00",
     "PFE:PRE-BREAKOUT WATCH": "2026-12-04T17:25:58.635759+00:00",
-    "REGN:PRE-BREAKOUT WATCH": "2026-12-04T17:25:59.371986+00:00"
+    "REGN:PRE-BREAKOUT WATCH": "2026-12-04T17:25:59.371986+00:00",
+    "SRE:PRE-BREAKOUT WATCH": "2026-12-04T18:04:09.944911+00:00",
+    "WELL:PRE-BREAKOUT WATCH": "2026-12-04T18:04:10.559264+00:00"
   }
 }
