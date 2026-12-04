@@ -6,7 +6,6 @@ on:
 
   schedule:
     # Every 10 minutes, Monday-Friday
-    # Covers 9:30 AM–4:00 PM Eastern in EST and EDT
     - cron: "*/10 13-21 * * 1-5"
 
 permissions:
@@ -24,6 +23,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -43,8 +44,8 @@ jobs:
 
       - name: Save scanner history and state
         run: |
-          git config user.name "Apex Scanner Bot"
-          git config user.email "apex-scanner-bot@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           for f in apex_v2_state.json apex_v2_history.csv apex_v2_symbols.txt; do
             if [ -f "$f" ]; then
@@ -52,6 +53,9 @@ jobs:
             fi
           done
 
-          git diff --cached --quiet || git commit -m "Update Apex V2 history and state"
-          git push
+          if ! git diff --cached --quiet; then
+            git commit -m "Update Apex V2 scanner data"
+          fi
 
+          git pull --rebase origin main
+          git push origin main
