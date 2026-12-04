@@ -1,33 +1,134 @@
-"""Refresh the combined S&P 500 and Nasdaq-100 ticker universe."""
+
+import re
+import requests
 import pandas as pd
+from io import StringIO
+from pathlib import Path
+
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 ApexScanner/2.0"
+}
+
+SP500_URL = "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies"
+NASDAQ_URL = "https://en.wikipedia.org/wiki/Nasdaq-100"
+
+OUTPUT_FILE = Path("apex_v2_symbols.txt")
+
+
+def download_tables(url):
+    response = requests.get(
+        url,
+        headers=HEADERS,
+        timeout=30
+    )
+    response.raise_for_status()
+
+    return pd.read_html(StringIO(response.text))
+
+
+def clean_symbols(values):
+    symbols = set()
+
+    for value in values:
+        value = str(value).strip().upper()
+        value = re.sub(r"\[.*?\]", "", value)
+        value = value.replace(".", "-")
+
+        if re.fullmatch(r"[A-Z][A-Z0-9-]{0,9}", value):
+            symbols.add(value)
+
+    return symbols
+
+
+def find_ticker_table(tables, source, minimum, maximum):
+    # First look for columns explicitly named ticker or symbol.
+    for table in tables:
+        for column in table.columns:
+            column_name = str(column).lower()
+
+            if isinstance(column, tuple):
+                column_name = " ".join(
+                    str(part).lower() for part in column
+                )
+
+            if "ticker" in column_name or "symbol" in column_name:
+                symbols = clean_symbols(table[column].dropna())
+
+                if minimum <= len(symbols) <= maximum:
+                    print(
+                        f"{source}: identified ticker column "
+                        f"with {len(symbols)} symbols"
+                    )
+                    return symbols
+
+    # Fallback: inspect all columns for a plausible ticker list.
+    for table in tables:
+        for column in table.columns:
+            symbols = clean_symbols(table[column].dropna())
+
+            if minimum <= len(symbols) <= maximum:
+                print(
+                    f"{source}: identified ticker candidates "
+                    f"with {len(symbols)} symbols"
+                )
+                return symbols
+
+    raise RuntimeError(
+        f"Could not identify ticker data for {source}. "
+        "The source webpage may have changed."
+    )
+
 
 def get_sp500():
-    tables = pd.read_html(
-        "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies",
-        storage_options={"User-Agent": "Mozilla/5.0 ApexScanner/2.0"},
+    print("Downloading S&P 500...")
+    tables = download_tables(SP500_URL)
+
+    return find_ticker_table(
+        tables,
+        "S&P 500",
+        400,
+        600
     )
-    return set(tables[0]["Symbol"].astype(str).str.replace(".", "-", regex=False))
+
 
 def get_nasdaq100():
-    tables = pd.read_html(
-        "https://en.wikipedia.org/wiki/Nasdaq-100",
-        storage_options={"User-Agent": "Mozilla/5.0 ApexScanner/2.0"},
+    print("Downloading Nasdaq-100...")
+    tables = download_tables(NASDAQ_URL)
+
+    return find_ticker_table(
+        tables,
+        "Nasdaq-100",
+        80,
+        120
     )
-    for table in tables:
-        for col in table.columns:
-            values = table[col].astype(str)
-            matches = values.str.fullmatch(r"[A-Z][A-Z0-9.-]{0,9}")
-            if matches.sum() >= 80:
-                return set(values[matches].str.replace(".", "-", regex=False))
-    raise RuntimeError("Could not identify Nasdaq-100 ticker column.")
+
 
 def main():
-    symbols = sorted(get_sp500() | get_nasdaq100())
-    if len(symbols) < 450:
-        raise RuntimeError(f"Universe unexpectedly small ({len(symbols)}); refusing to overwrite.")
-    with open("apex_v2_symbols.txt", "w", encoding="utf-8") as f:
-        f.write("\n".join(symbols) + "\n")
-    print(f"Saved {len(symbols)} unique S&P 500 + Nasdaq-100 tickers.")
+    print("Starting Apex V2 universe refresh")
+
+    sp500 = get_sp500()
+    nasdaq100 = get_nasdaq100()
+
+    symbols = sorted(sp500 | nasdaq100)
+
+    if len(symbols) < 400:
+        raise RuntimeError(
+            f"Universe unexpectedly small: {len(symbols)}"
+        )
+
+    OUTPUT_FILE.write_text(
+        "\n".join(symbols) + "\n",
+        encoding="utf-8"
+    )
+
+    print("--------------------------------")
+    print("UNIVERSE REFRESH COMPLETE")
+    print(f"S&P 500: {len(sp500)}")
+    print(f"Nasdaq-100: {len(nasdaq100)}")
+    print(f"Combined unique symbols: {len(symbols)}")
+    print(f"Created: {OUTPUT_FILE}")
+    print("--------------------------------")
+
 
 if __name__ == "__main__":
     main()
