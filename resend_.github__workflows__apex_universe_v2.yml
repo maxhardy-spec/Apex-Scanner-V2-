@@ -1,0 +1,28 @@
+name: Refresh Apex V2 Universe
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "25 10 * * 1-5"
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - run: pip install -r requirements.txt
+      - run: python apex_universe.py
+      - name: Commit refreshed universe
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apex_v2_symbols.txt
+          git diff --cached --quiet || git commit -m "Refresh Apex V2 stock universe"
+          git push

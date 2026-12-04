@@ -1,0 +1,41 @@
+name: Apex Scanner V2
+
+on:
+  workflow_dispatch:
+  schedule:
+    # GitHub Actions uses UTC; Python gates actual execution to regular NYSE hours.
+    - cron: "*/5 13-21 * * 1-5"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apex-scanner-v2
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - run: pip install -r requirements.txt
+      - name: Run Apex Scanner V2
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ALPACA_FEED: iex
+        run: python apex_scanner.py
+      - name: Persist scanner state and historical results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apex_v2_state.json apex_v2_history.csv
+          git diff --cached --quiet || git commit -m "Update Apex V2 state and performance history"
+          git push
