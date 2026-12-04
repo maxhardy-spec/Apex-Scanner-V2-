@@ -5,9 +5,9 @@ on:
   workflow_dispatch:
 
   schedule:
-    # Every 5 minutes, Monday-Friday
-    # 9:30 AM–4:00 PM Eastern, approximately
-    - cron: "*/5 13-20 * * 1-5"
+    # Every 10 minutes, Monday-Friday
+    # Covers 9:30 AM–4:00 PM Eastern in EST and EDT
+    - cron: "*/10 13-21 * * 1-5"
 
 permissions:
   contents: write
@@ -19,7 +19,7 @@ concurrency:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -33,9 +33,6 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Refresh stock universe
-        run: python apex_universe.py
-
       - name: Run Apex Scanner V2
         env:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
@@ -48,6 +45,13 @@ jobs:
         run: |
           git config user.name "Apex Scanner Bot"
           git config user.email "apex-scanner-bot@users.noreply.github.com"
-          git add apex_v2_state.json apex_v2_history.csv apex_v2_symbols.txt
+
+          for f in apex_v2_state.json apex_v2_history.csv apex_v2_symbols.txt; do
+            if [ -f "$f" ]; then
+              git add "$f"
+            fi
+          done
+
           git diff --cached --quiet || git commit -m "Update Apex V2 history and state"
           git push
+
