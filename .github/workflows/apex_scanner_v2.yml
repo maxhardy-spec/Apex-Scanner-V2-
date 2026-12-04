@@ -2,11 +2,9 @@
 name: Apex Scanner V2
 
 on:
-  workflow_dispatch:
-
   schedule:
-    # Every 10 minutes, Monday-Friday
-    - cron: "*/10 13-22 * * 1-5"
+    - cron: "*/5 * * * 1-5"
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -18,61 +16,49 @@ concurrency:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
 
     steps:
-      - name: Checkout repository
+      - name: Checkout Repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Set up Python
+      - name: Set Up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: pip
 
-      - name: Install dependencies
+      - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          else
+            pip install pandas numpy requests yfinance
+          fi
 
-      - name: Verify required files
-        run: |
-          test -f apex_scanner.py
-          test -f apex_config.py
-          test -f apex_data.py
-          test -f apex_indicators.py
-          test -f apex_history.py
-          test -f apex_alerts.py
-          test -f apex_v2_symbols.txt
+      - name: Run Apex Universe Refresh
+        run: python apex_universe.py
 
       - name: Run Apex Scanner V2
         env:
-          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
-          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python apex_scanner.py
+          PYTHONUNBUFFERED: "1"
+        run: python apex_v2.py
 
-      - name: Save scanner history and state
+      - name: Save History and State
         run: |
           git config user.name "Apex Scanner Bot"
           git config user.email "apex-scanner-bot@users.noreply.github.com"
 
-          git add -f apex_v2_state.json apex_v2_history.csv
-
-          git fetch origin main
-
-          git stash push -m "Apex scanner generated data"
-
-          git rebase origin/main
-
-          git stash pop
-
-          git add -f apex_v2_state.json apex_v2_history.csv
+          git add -A
 
           if ! git diff --cached --quiet; then
             git commit -m "Update Apex V2 history and state"
           fi
 
+          git pull --rebase origin main
           git push origin HEAD:main
