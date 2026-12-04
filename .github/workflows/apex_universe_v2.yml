@@ -1,154 +1,128 @@
 
-
-
-import pandas as pd
-
+import re
 import requests
-
+import pandas as pd
 from io import StringIO
-
 from pathlib import Path
 
-import re
-
 SP500_URL = "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies"
-
 NASDAQ_URL = "https://en.wikipedia.org/wiki/Nasdaq-100"
 
 OUTPUT_FILE = Path("apex_v2_symbols.txt")
 
 HEADERS = {
-
     "User-Agent": "Mozilla/5.0 ApexScanner/2.0"
-
 }
 
+
 def download_tables(url):
-
     response = requests.get(
-
         url,
-
         headers=HEADERS,
-
         timeout=30
-
     )
-
     response.raise_for_status()
 
     return pd.read_html(StringIO(response.text))
 
-def normalize_column(column):
 
-    if isinstance(column, tuple):
+def clean_ticker(value):
+    value = str(value).strip().upper()
 
-        parts = [str(x) for x in column]
+    # Remove Wikipedia footnote references
+    value = re.sub(r"\[.*?\]", "", value)
 
-        return " ".join(parts).lower()
+    # Normalize share-class tickers
+    value = value.replace(".", "-")
 
-    return str(column).lower()
+    if re.fullmatch(r"[A-Z0-9]{1,5}(?:-[A-Z0-9]{1,2})?", value):
+        return value
 
-def extract_symbols(tables, source):
+    return None
 
+
+def extract_tickers(tables, minimum, maximum, source):
     for table in tables:
 
         for column in table.columns:
+            values = table[column].dropna().tolist()
 
-            name = normalize_column(column)
-
-            if "ticker" not in name and "symbol" not in name:
-
-                continue
-
-            values = table[column].dropna().astype(str)
-
-            symbols = set()
+            candidates = set()
 
             for value in values:
+                ticker = clean_ticker(value)
 
-                value = value.strip().upper()
+                if ticker:
+                    candidates.add(ticker)
 
-                value = re.sub(r"\[.*?\]", "", value)
+            if minimum <= len(candidates) <= maximum:
+                print(
+                    f"{source}: Found {len(candidates)} "
+                    f"possible tickers"
+                )
 
-                value = value.replace(".", "-")
-
-                if re.fullmatch(r"[A-Z0-9-]{1,10}", value):
-
-                    symbols.add(value)
-
-            if source == "Nasdaq-100" and 80 <= len(symbols) <= 110:
-
-                print(f"{source}: Found {len(symbols)} symbols")
-
-                return symbols
-
-            if source == "S&P 500" and 400 <= len(symbols) <= 600:
-
-                print(f"{source}: Found {len(symbols)} symbols")
-
-                return symbols
+                return candidates
 
     raise RuntimeError(
-
-        f"Could not identify a valid ticker column for {source}. "
-
+        f"{source}: Could not find a valid ticker column. "
         "The source webpage may have changed."
-
     )
 
+
 def get_sp500():
+    print("Downloading S&P 500 list...")
 
     tables = download_tables(SP500_URL)
 
-    return extract_symbols(tables, "S&P 500")
+    return extract_tickers(
+        tables,
+        450,
+        550,
+        "S&P 500"
+    )
+
 
 def get_nasdaq100():
+    print("Downloading Nasdaq-100 list...")
 
     tables = download_tables(NASDAQ_URL)
 
-    return extract_symbols(tables, "Nasdaq-100")
+    return extract_tickers(
+        tables,
+        80,
+        120,
+        "Nasdaq-100"
+    )
+
 
 def main():
-
-    print("Starting Apex V2 universe refresh")
+    print("================================")
+    print("APEX V2 UNIVERSE REFRESH")
+    print("================================")
 
     sp500 = get_sp500()
-
     nasdaq100 = get_nasdaq100()
 
     symbols = sorted(sp500 | nasdaq100)
 
     if len(symbols) < 400:
-
         raise RuntimeError(
-
-            f"Universe incomplete: only {len(symbols)} symbols"
-
+            f"Universe incomplete: {len(symbols)} tickers"
         )
 
     OUTPUT_FILE.write_text(
-
         "\n".join(symbols) + "\n",
-
         encoding="utf-8"
-
     )
 
-    print("----------------------------")
-
+    print("--------------------------------")
     print("UNIVERSE REFRESH SUCCESSFUL")
-
     print(f"S&P 500: {len(sp500)}")
-
     print(f"Nasdaq-100: {len(nasdaq100)}")
+    print(f"Unique symbols: {len(symbols)}")
+    print(f"File created: {OUTPUT_FILE}")
+    print("--------------------------------")
 
-    print(f"Combined unique symbols: {len(symbols)}")
-
-    print(f"Saved file: {OUTPUT_FILE}")
-
-    print("----------------------------")
 
 if __name__ == "__main__":
-
     main()
