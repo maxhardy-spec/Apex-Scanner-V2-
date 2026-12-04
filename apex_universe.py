@@ -10,7 +10,7 @@ HEADERS = {
 }
 
 SP500_URL = "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies"
-NASDAQ_URL = "https://en.wikipedia.org/wiki/Nasdaq-100"
+NASDAQ_URL = "https://en.wikipedia.org/wiki/List_of_NASDAQ-100_companies"
 
 OUTPUT_FILE = Path("apex_v2_symbols.txt")
 
