@@ -1,0 +1,2 @@
+signal_id,symbol,signal_time,signal_price,score,distance_pct,atr_pct,rvol,status,breakout_time,breakout_price,bars_to_breakout,failed,max_favorable_pct,max_adverse_pct,evaluated
+PANW|2026-12-04T20:15:00+00:00,PANW,2026-12-04T20:15:00+00:00,465.7,72,0.27485505690359235,0.35568575723181867,0.2093816204617161,FAILED,2026-12-04T20:30:00+00:00,467.07,1,True,0.294,-3.09,2026-12-07T15:59:37.335575+00:00
